@@ -1,0 +1,19 @@
+# compilação
+out/
+*.class
+
+# dados gerados em execução
+dados/
+*.dat
+*.bak
+*.tmp
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+nbproject/
+.classpath
+.project
+.settings/
+fontes.txt

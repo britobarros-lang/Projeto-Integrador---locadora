@@ -1,0 +1,68 @@
+classDiagram
+direction TB
+
+class Exception {
+  <<Java>>
+}
+class LocadoraException
+class VeiculoIndisponivelException
+class HabilitacaoInvalidaException
+class DadosInvalidosException
+class RegistroEmUsoException
+class PersistenciaException
+
+Exception <|-- LocadoraException
+LocadoraException <|-- VeiculoIndisponivelException
+LocadoraException <|-- HabilitacaoInvalidaException
+LocadoraException <|-- DadosInvalidosException
+LocadoraException <|-- RegistroEmUsoException
+LocadoraException <|-- PersistenciaException
+
+class Locadora
+class Repositorio {
+  <<interface>>
+  +carregar() Locadora
+  +salvar(Locadora l) void
+}
+class RepositorioArquivo {
+  -Path arquivo
+  +carregar() Locadora
+  +salvar(Locadora l) void
+}
+Repositorio <|.. RepositorioArquivo
+Repositorio ..> Locadora : persiste
+Repositorio ..> PersistenciaException : lança
+
+class PainelBase {
+  <<abstract>>
+  #Locadora locadora
+  #Repositorio repositorio
+  +atualizar()* void
+  #executar(Acao a) void
+  #salvar() void
+}
+class PainelVeiculos
+class PainelClientes
+class PainelLocacao
+class PainelDevolucao
+class PainelManutencao
+class PainelRelatorios
+class JanelaPrincipal {
+  +JanelaPrincipal(Locadora l, Repositorio r)
+}
+class Main {
+  +main(String[] args)$ void
+}
+
+PainelBase <|-- PainelVeiculos
+PainelBase <|-- PainelClientes
+PainelBase <|-- PainelLocacao
+PainelBase <|-- PainelDevolucao
+PainelBase <|-- PainelManutencao
+PainelBase <|-- PainelRelatorios
+JanelaPrincipal "1" *-- "6" PainelBase : abas
+PainelBase "*" --> "1" Locadora
+PainelBase "*" --> "1" Repositorio
+PainelBase ..> LocadoraException : mostra mensagem
+Main ..> JanelaPrincipal
+Main ..> RepositorioArquivo

@@ -1,0 +1,210 @@
+classDiagram
+direction TB
+
+class Cobravel {
+  <<interface>>
+  +getValorCobrado() double
+  +descricaoCobranca() String
+}
+class Revisavel {
+  <<interface>>
+  +precisaRevisao(LocalDate hoje) boolean
+  +motivoRevisao(LocalDate hoje) String
+  +registrarRevisao(LocalDate data) void
+}
+
+class Veiculo {
+  <<abstract>>
+  -String placa
+  -String modelo
+  -int ano
+  -int quilometragem
+  -int kmUltimaRevisao
+  -LocalDate dataUltimaRevisao
+  -boolean emManutencao
+  +categoria()* String
+  +valorDiaria()* double
+  +valorSeguro(int dias)* double
+  +habilitacaoExigida()* Habilitacao
+  +intervaloRevisaoKm()* int
+  +capacidadeTanqueLitros()* double
+  +intervaloRevisaoMeses() int
+  +isDisponivelParaLocacao(LocalDate data) boolean
+  +situacao(LocalDate hoje) String
+  +colocarEmManutencao() void
+  +setModelo(String modelo) void
+  +setAno(int ano) void
+  +setQuilometragem(int km) void
+}
+class Carro {
+  +categoria() String
+  +valorDiaria() double
+  +valorSeguro(int dias) double
+  +habilitacaoExigida() Habilitacao
+  +intervaloRevisaoKm() int
+  +capacidadeTanqueLitros() double
+}
+class Caminhonete {
+  +categoria() String
+  +valorDiaria() double
+  +valorSeguro(int dias) double
+  +habilitacaoExigida() Habilitacao
+  +intervaloRevisaoKm() int
+  +capacidadeTanqueLitros() double
+}
+class Van {
+  +categoria() String
+  +valorDiaria() double
+  +valorSeguro(int dias) double
+  +habilitacaoExigida() Habilitacao
+  +intervaloRevisaoKm() int
+  +capacidadeTanqueLitros() double
+}
+class Moto {
+  +categoria() String
+  +valorDiaria() double
+  +valorSeguro(int dias) double
+  +habilitacaoExigida() Habilitacao
+  +intervaloRevisaoKm() int
+  +capacidadeTanqueLitros() double
+}
+
+class Cliente {
+  <<abstract>>
+  -String nome
+  -String documento
+  -Habilitacao habilitacao
+  -LocalDate validadeHabilitacao
+  +tipo()* String
+  +percentualDesconto(int contratosEncerrados)* double
+  +vencimentoPagamento(LocalDate retirada, LocalDate devolucao)* LocalDate
+  +condicaoPagamento()* String
+  #digitosDocumento()* int
+  +setNome(String nome) void
+  +setHabilitacao(Habilitacao h) void
+  +setValidadeHabilitacao(LocalDate v) void
+}
+class PessoaFisica {
+  +tipo() String
+  +percentualDesconto(int n) double
+  +vencimentoPagamento(LocalDate r, LocalDate d) LocalDate
+  +condicaoPagamento() String
+}
+class PessoaJuridica {
+  +tipo() String
+  +percentualDesconto(int n) double
+  +vencimentoPagamento(LocalDate r, LocalDate d) LocalDate
+  +condicaoPagamento() String
+}
+
+class Habilitacao {
+  <<enumeration>>
+  A
+  B
+  C
+  D
+  AB
+  AD
+  +cobre(Habilitacao exigida) boolean
+}
+class StatusContrato {
+  <<enumeration>>
+  ABERTO
+  ENCERRADO
+}
+
+class Contrato {
+  -int numero
+  -LocalDate retirada
+  -LocalDate devolucaoPrevista
+  -LocalDate devolucaoReal
+  -boolean seguroContratado
+  -int kmRetirada
+  -int kmDevolucao
+  -double combustivelRetirada
+  -double combustivelDevolucao
+  -double diariaAplicada
+  -double percentualDesconto
+  -double valorDiarias
+  -double valorSeguro
+  -double valorDesconto
+  -double valorAtraso
+  -double valorCombustivel
+  +encerrar(LocalDate real, int km, double combustivel) void
+  +adicionarAvaria(Avaria a) void
+  +sobrepoe(LocalDate inicio, LocalDate fim) boolean
+  +getDiasAtraso() int
+  +vencimento() LocalDate
+  +getValorCobrado() double
+  +descricaoCobranca() String
+  +resumo() String
+}
+class Avaria {
+  -String descricao
+  -double valor
+  +getValorCobrado() double
+  +descricaoCobranca() String
+}
+class Revisao {
+  -String placa
+  -LocalDate data
+  -int quilometragem
+  -String observacao
+}
+
+class Locadora {
+  -List~Veiculo~ veiculos
+  -List~Cliente~ clientes
+  -List~Contrato~ contratos
+  -List~Revisao~ revisoes
+  -int proximoNumeroContrato
+  +cadastrarVeiculo(Veiculo v) void
+  +atualizarVeiculo(String placa, String modelo, int ano, int km) void
+  +removerVeiculo(String placa) void
+  +cadastrarCliente(Cliente c) void
+  +atualizarCliente(String doc, String nome, Habilitacao h, LocalDate validade) void
+  +removerCliente(String documento) void
+  +disponiveis(LocalDate ini, LocalDate fim, String categoria) List~Veiculo~
+  +abrirContrato(String placa, String doc, LocalDate retirada, LocalDate prevista, boolean seguro, double comb) Contrato
+  +registrarDevolucao(int numero, LocalDate data, int km, double comb) Contrato
+  +registrarAvaria(int numero, String descricao, double valor) void
+  +veiculosParaManutencao(LocalDate hoje) List~Veiculo~
+  +enviarParaManutencao(String placa) void
+  +concluirRevisao(String placa, LocalDate data, String obs) void
+  +relatorioFaturamento(LocalDate ini, LocalDate fim) RelatorioFaturamento
+}
+class RelatorioFaturamento {
+  -LocalDate inicio
+  -LocalDate fim
+  -Map~String,Double~ porCategoria
+  -double total
+  -int quantidadeContratos
+  +getPorCategoria() Map
+  +getTotal() double
+  +texto() String
+}
+
+%% herança e realização de interfaces
+Revisavel <|.. Veiculo
+Veiculo <|-- Carro
+Veiculo <|-- Caminhonete
+Veiculo <|-- Van
+Veiculo <|-- Moto
+Cliente <|-- PessoaFisica
+Cliente <|-- PessoaJuridica
+Cobravel <|.. Contrato
+Cobravel <|.. Avaria
+
+%% associações com multiplicidade
+Locadora "1" *-- "0..*" Veiculo : frota
+Locadora "1" *-- "0..*" Cliente : clientes
+Locadora "1" *-- "0..*" Contrato : contratos
+Locadora "1" *-- "0..*" Revisao : revisoes
+Contrato "0..*" --> "1" Veiculo : veiculo
+Contrato "0..*" --> "1" Cliente : cliente
+Contrato "1" *-- "0..*" Avaria : avarias
+Contrato --> "1" StatusContrato : status
+Cliente --> "1" Habilitacao : CNH
+Veiculo ..> Habilitacao : exige
+Locadora ..> RelatorioFaturamento : gera
+RelatorioFaturamento ..> Contrato : soma
